@@ -29,7 +29,7 @@ a{color:inherit;text-decoration:none}
 /* ===== NAV ===== */
 .nav{position:absolute;top:0;left:0;right:0;z-index:20;display:flex;align-items:center;justify-content:space-between;padding:24px 5vw}
 .logo{display:inline-flex;align-items:center}
-.logo img{height:38px;width:auto;display:block}
+.logo img{height:56px;width:auto;display:block}
 .nav nav{display:flex;gap:4vw;font-size:11px;font-weight:500;letter-spacing:.04em}
 .nav nav a{transition:opacity .2s}
 .nav nav a:hover{opacity:.55}
@@ -37,12 +37,11 @@ a{color:inherit;text-decoration:none}
 .pill:hover{background:var(--orange-hover);transform:translateY(-1px)}
 
 /* ===== HERO ===== */
-.hero{position:relative;height:100vh;min-height:600px;background:radial-gradient(circle at 98% 2%,rgba(40,40,40,.58) 0%,rgba(160,160,160,.25) 26%,rgba(255,255,255,0) 56%),radial-gradient(circle at 8% 92%,rgba(120,120,120,.38) 0%,rgba(255,255,255,0) 44%),#fff;display:flex;justify-content:center;align-items:flex-end;overflow:hidden}
-.hero::after{content:'';position:absolute;inset:0;pointer-events:none;opacity:.08;background-image:radial-gradient(#000 0.65px,transparent 0.65px);background-size:3px 3px}
+.hero{position:relative;height:100vh;min-height:600px;background:linear-gradient(135deg,#fff 0%,#fff 25%,#8a8a8a 100%);display:flex;justify-content:center;align-items:flex-end;overflow:hidden}
 .hero img{height:92%;object-fit:contain;filter:grayscale(1)}
 .hero img.mikha-hidden{opacity:0;pointer-events:none}
-.mikha-canvas{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none;z-index:1}
-.hero h1{position:absolute;left:0;right:0;bottom:22%;height:min(46vh,380px);color:#fff;font-weight:300;pointer-events:none;z-index:2}
+.mikha-canvas{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}
+.hero h1{position:absolute;left:0;right:0;bottom:22%;height:min(46vh,380px);color:#fff;font-weight:300;pointer-events:none}
 .warp-text{display:block;overflow:hidden}
 .warp-text canvas{position:absolute;inset:0;width:100%;height:100%;display:block;mix-blend-mode:difference;pointer-events:auto}
 .warp-text__fallback{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;mix-blend-mode:difference;white-space:pre-line}
@@ -276,7 +275,7 @@ a{color:inherit;text-decoration:none}
 }
 @media(max-width:680px){
   .nav nav{display:none}
-  .logo img{height:30px}
+  .logo img{height:42px}
   .about{aspect-ratio:1.15/1;margin:64px auto 40px}
   .about h2{top:10%}
   .about-rider{height:76%}
