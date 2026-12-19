@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Admin — Mikhael Toro</title>
+<link rel="stylesheet" href="/style.css">
+<style>
+body{background:#fff;color:#111}
+.adm-head{position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;padding:18px 5vw;background:#0a0a0a;color:#fff}
+.adm-head .logo{font-size:30px}
+.adm-head a.pill{font-size:11px}
+.band{margin-bottom:0}
+main{max-width:980px;margin:0 auto;padding:70px 5vw 100px}
+.card{background:#f2f2f2;border-radius:24px;padding:34px;margin-bottom:34px}
+.card h2{font-weight:900;letter-spacing:-.03em;font-size:clamp(28px,3.4vw,44px);line-height:.95;margin:0 0 8px;text-transform:uppercase}
+.card>p.hint{font-size:12px;color:#555;margin:0 0 22px}
+label{display:block;font-size:10px;font-weight:700;letter-spacing:.22em;text-transform:uppercase;color:#777;margin:20px 0 8px}
+input[type=text],input[type=password],textarea{width:100%;padding:14px 16px;border:1px solid #cfcfcf;border-radius:14px;font:inherit;font-size:14px;background:#fff;outline:0}
+input:focus,textarea:focus{border-color:#111}
+textarea{min-height:76px;resize:vertical}
+button{background:#e10600;color:#fff;border:0;border-radius:30px;padding:13px 30px;font:inherit;font-weight:700;font-size:13px;cursor:pointer}
+button.g{background:#111;padding:8px 14px}
+button.save{font-size:16px;padding:18px 64px}
+.drop{display:flex;align-items:center;gap:18px;cursor:pointer;margin:8px 0 0;padding:22px 26px;border:2px dashed #b5b5b5;border-radius:18px;background:#fff;text-transform:none;letter-spacing:0;color:#111;transition:.2s}
+.drop:hover,.drop.over{border-color:#e10600;background:#fff5f4}
+.drop input{display:none}
+.drop b{flex:none;width:46px;height:46px;border-radius:50%;background:#e10600;color:#fff;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:400}
+.drop span{font-size:15px;font-weight:700;display:flex;flex-direction:column;gap:3px}
+.drop small{font-size:12px;font-weight:400;color:#777}
+
+.grid{display:flex;flex-wrap:wrap;gap:14px;margin:14px 0}
+.it{position:relative;width:130px}.it img{width:130px;height:130px;object-fit:cover;border-radius:16px;background:#222}
+.it.logo img{object-fit:contain;background:#e10600;padding:14px}
+.it button{position:absolute;top:6px;right:6px;padding:3px 10px;font-size:12px}
+.slide{display:flex;gap:18px;align-items:flex-start;background:#fff;border-radius:18px;padding:16px;margin-bottom:16px}
+.slide img{width:130px;height:130px;object-fit:cover;border-radius:14px}.slide .f{flex:1}.slide label{margin-top:0}.slide label+textarea+label{margin-top:14px}
+.slide .b{display:flex;flex-direction:column;gap:6px}
+.prev{width:170px;aspect-ratio:3/4;object-fit:cover;border-radius:16px;display:block;margin-bottom:10px}
+#login{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;background:linear-gradient(135deg,#fff 0%,#fff 25%,#8a8a8a 100%);padding:24px}
+#login .box{width:min(420px,100%);background:#0a0a0a;color:#fff;border-radius:26px;padding:44px 38px}
+#login .logo{font-size:38px;display:block;margin-bottom:26px}
+#login h2{font-weight:300;font-size:36px;letter-spacing:-.02em;margin:0 0 10px}
+#login label{color:#999}
+#login input{background:#161616;border-color:#333;color:#fff}
+#login button{width:100%;margin-top:28px;padding:16px;font-size:15px}
+#msg{position:fixed;bottom:22px;right:22px;background:#111;color:#fff;padding:14px 22px;border-radius:30px;display:none;z-index:50;font-size:13px}
+</style></head><body>
+<div id="login">
+  <div class="box">
+    <span class="logo">Mika Toro<span>.</span></span>
+    <h2>Admin.</h2>
+    <form onsubmit="login();return false">
+      <label>Usuario</label><input type="text" id="us" autocomplete="username" autofocus>
+      <label>Clave</label><input type="password" id="pw" autocomplete="current-password">
+      <button type="submit">Entrar</button>
+    </form>
+  </div>
+</div>
+
+<div id="app" style="display:none">
+<header class="adm-head"><span class="logo">Mika Toro<span>.</span></span><span><a class="pill" href="/" target="_blank">VER WEB</a> <a class="pill" href="#" onclick="sessionStorage.clear();location.reload();return false" style="background:#333">SALIR</a></span></header>
+<main>
+ <div class="card"><h2>Carrusel de fotos</h2>
+  <p class="hint">Después de About me. Cada foto tiene su texto izquierdo y derecho; cambian juntos en la web, en este orden.</p>
+  <div id="slides"></div>
+  <label class="drop"><input type="file" id="gFile" accept="image/*" multiple><b>+</b><span>Añadir fotos al carrusel<small>Arrastra aquí o haz clic · se añaden como nuevas diapositivas</small></span></label>
+ </div>
+ <div class="card"><h2>Career<br>Highlights</h2>
+  <label>Título</label><textarea id="ct"></textarea>
+  <label>Subtítulo</label><input type="text" id="cs">
+  <label>Foto</label><img id="cPrev" class="prev"><label class="drop"><input type="file" id="cFile" accept="image/*"><b>↑</b><span>Cambiar foto<small>Arrastra aquí o haz clic</small></span></label>
+ </div>
+ <div class="card"><h2>Partners</h2>
+  <p class="hint">Logos del carrusel. Recomendado: PNG transparente; se muestran en blanco sobre rojo.</p>
+  <div class="grid" id="lImgs"></div><label class="drop"><input type="file" id="lFile" accept="image/*" multiple><b>+</b><span>Añadir logos<small>Arrastra aquí o haz clic · PNG transparente</small></span></label>
+ </div>
+ <button class="save" onclick="save()">Guardar cambios</button>
+</main></div>
+<div id="msg"></div><script>
+let token = sessionStorage.t || '', D = {};
+const $ = id => document.getElementById(id);
+const toast = t => { $('msg').textContent = t; $('msg').style.display = 'block'; setTimeout(() => $('msg').style.display = 'none', 2500) };
+async function login() {
+  const r = await fetch('/api/login', { method: 'POST', body: JSON.stringify({ user: $('us').value, password: $('pw').value }) });
+  if (!r.ok) return toast('Usuario o clave incorrectos');
+  token = (await r.json()).token; sessionStorage.t = token; init();
+}
+async function up(file) {
+  const r = await fetch('/api/upload?name=' + encodeURIComponent(file.name), { method: 'POST', headers: { Authorization: 'Bearer ' + token }, body: file });
+  if (!r.ok) throw new Error('Error subiendo'); return (await r.json()).url;
+}
+function render() {
+  $('ct').value = D.career.title; $('cs').value = D.career.subtitle; $('cPrev').src = D.career.image;
+  const list = (arr, id, cls) => $(id).innerHTML = arr.map((s, i) => `<div class="it ${cls}"><img src="${s}"><button onclick="rm('${id}',${i})">✕</button></div>`).join('');
+  list(D.logos, 'lImgs', 'logo'); renderSlides();
+}
+function rm(id, i) { D.logos.splice(i, 1); render() }
+function renderSlides() {
+  $('slides').innerHTML = D.gallery.slides.map((s, i) => `<div class="slide"><img src="${s.image}"><div class="f"><label>Texto izquierdo</label><textarea oninput="D.gallery.slides[${i}].left=this.value">${s.left || ''}</textarea><label>Texto derecho</label><textarea oninput="D.gallery.slides[${i}].right=this.value">${s.right || ''}</textarea></div><div class="b"><button class="g" onclick="mv(${i},-1)">↑</button><button class="g" onclick="mv(${i},1)">↓</button><button onclick="D.gallery.slides.splice(${i},1);render()">✕</button></div></div>`).join('');
+}
+function mv(i, d) { const a = D.gallery.slides, j = i + d; if (j < 0 || j >= a.length) return; [a[i], a[j]] = [a[j], a[i]]; render() }
+async function addFiles(input, arr, slide) { for (const f of input.files) { const u = await up(f); arr.push(slide ? { image: u, left: '', right: '' } : u) } input.value = ''; render(); toast('Subido. Recuerda guardar') }
+async function init() {
+  const r = await fetch('/api/content'); D = await r.json();
+  D.gallery ||= {}; if (!D.gallery.slides) D.gallery.slides = (D.gallery.images || []).map((im, i) => ({ image: im, left: i ? '' : D.gallery.left || '', right: i ? '' : D.gallery.right || '' })); D.career ||= {}; D.logos ||= [];
+  $('login').style.display = 'none'; document.body.style.background = '#fff'; $('app').style.display = 'block'; render();
+  $('gFile').onchange = () => addFiles($('gFile'), D.gallery.slides, true);
+  $('lFile').onchange = () => addFiles($('lFile'), D.logos);
+  $('cFile').onchange = async () => { D.career.image = await up($('cFile').files[0]); render(); toast('Subido. Recuerda guardar') };
+}
+async function save() {
+  D.career.title = $('ct').value; D.career.subtitle = $('cs').value;
+  const r = await fetch('/api/content', { method: 'PUT', headers: { Authorization: 'Bearer ' + token }, body: JSON.stringify(D) });
+  if (r.status === 401) { sessionStorage.clear(); return location.reload() }
+  toast(r.ok ? 'Guardado ✓' : 'Error al guardar');
+}
+document.querySelectorAll('.drop').forEach(d => { ['dragover','dragenter'].forEach(ev => d.addEventListener(ev, e => { e.preventDefault(); d.classList.add('over') })); ['dragleave','drop'].forEach(ev => d.addEventListener(ev, () => d.classList.remove('over'))); d.addEventListener('drop', e => { e.preventDefault(); const i = d.querySelector('input'); i.files = e.dataTransfer.files; i.dispatchEvent(new Event('change')) }) });
+if (token) init().catch(() => { });
+</script></body></html>
