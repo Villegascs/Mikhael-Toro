@@ -1,0 +1,6 @@
+Contenido/
+*.zip
+server.js
+.env
+.env.local
+.DS_Store
