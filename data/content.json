@@ -2,14 +2,60 @@
   "gallery": {
     "left": "2021",
     "right": "Nacional\nde Downhill\n(Venezuela)",
-    "images": [
-      "/img/about.png"
+    "slides": [
+      {
+        "image": "/img/gallery-2021.jpg",
+        "left": "2021",
+        "right": "Nacional\nde Downhill\n(Venezuela)"
+      },
+      {
+        "image": "/img/action-1.jpg",
+        "left": "2025",
+        "right": "Whistler\nBC DH Cup\n(Canada)"
+      },
+      {
+        "image": "/img/action-2.jpg",
+        "left": "2026",
+        "right": "Crankworx\nDownhill\n(Canada)"
+      },
+      {
+        "image": "/img/action-3.jpg",
+        "left": "2026",
+        "right": "Elite\nTraining\n(Mérida)"
+      }
     ]
   },
   "career": {
     "title": "CAREER\nHIGHLIGHTS",
     "subtitle": "3× Venezuelan National Champion",
-    "image": "/img/about.png"
+    "image": "/img/action-2.jpg",
+    "slides": [
+      {
+        "image": "/img/action-2.jpg",
+        "title": "CAREER\nHIGHLIGHTS",
+        "subtitle": "3× Venezuelan National Champion"
+      },
+      {
+        "image": "/img/action-1.jpg",
+        "title": "CAREER\nHIGHLIGHTS",
+        "subtitle": "2× Overall Series Champion"
+      },
+      {
+        "image": "/img/action-3.jpg",
+        "title": "CAREER\nHIGHLIGHTS",
+        "subtitle": "UCI World Cup Competitor"
+      },
+      {
+        "image": "/img/action-4.jpg",
+        "title": "CAREER\nHIGHLIGHTS",
+        "subtitle": "Whistler & Les Gets Bound"
+      },
+      {
+        "image": "/img/gallery-2021.jpg",
+        "title": "CAREER\nHIGHLIGHTS",
+        "subtitle": "National & International Racer"
+      }
+    ]
   },
   "logos": []
 }

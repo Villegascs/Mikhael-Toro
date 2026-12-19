@@ -1,4 +1,4 @@
-import { WarpText } from './warptext.js';
+﻿import { WarpText } from './warptext.js';
 WarpText(document.getElementById('heroTitle'), {
   text: 'Elite Downhill Racer.',
   color: '#ffffff',
