@@ -4,58 +4,59 @@
     "right": "Nacional\nde Downhill\n(Venezuela)",
     "slides": [
       {
-        "image": "/img/gallery-2021.jpg",
+        "image": "/img/story-2021.jpg",
         "left": "2021",
         "right": "Nacional\nde Downhill\n(Venezuela)"
       },
       {
+        "image": "/img/gallery-2021.jpg",
+        "left": "2023",
+        "right": "Campeonato\nNacional DH\n(Venezuela)"
+      },
+      {
         "image": "/img/action-1.jpg",
         "left": "2025",
-        "right": "Whistler\nBC DH Cup\n(Canada)"
+        "right": "BC DH Cup\nWhistler\n(Canada)"
       },
       {
         "image": "/img/action-2.jpg",
         "left": "2026",
         "right": "Crankworx\nDownhill\n(Canada)"
-      },
-      {
-        "image": "/img/action-3.jpg",
-        "left": "2026",
-        "right": "Elite\nTraining\n(Mérida)"
       }
     ]
   },
   "career": {
     "title": "CAREER\nHIGHLIGHTS",
-    "subtitle": "3× Venezuelan National Champion",
-    "image": "/img/action-2.jpg",
+    "subtitle": "3× Venezuelan\nNational Champion",
+    "image": "/img/career-main.jpg",
     "slides": [
       {
-        "image": "/img/action-2.jpg",
+        "image": "/img/career-main.jpg",
         "title": "CAREER\nHIGHLIGHTS",
-        "subtitle": "3× Venezuelan National Champion"
+        "subtitle": "3× Venezuelan\nNational Champion"
       },
       {
         "image": "/img/action-1.jpg",
         "title": "CAREER\nHIGHLIGHTS",
-        "subtitle": "2× Overall Series Champion"
+        "subtitle": "2× Overall\nSeries Champion"
       },
       {
-        "image": "/img/action-3.jpg",
+        "image": "/img/action-2.jpg",
         "title": "CAREER\nHIGHLIGHTS",
-        "subtitle": "UCI World Cup Competitor"
+        "subtitle": "UCI World Cup\nCompetitor"
       },
       {
         "image": "/img/action-4.jpg",
         "title": "CAREER\nHIGHLIGHTS",
-        "subtitle": "Whistler & Les Gets Bound"
-      },
-      {
-        "image": "/img/gallery-2021.jpg",
-        "title": "CAREER\nHIGHLIGHTS",
-        "subtitle": "National & International Racer"
+        "subtitle": "Whistler &\nLes Gets Bound"
       }
     ]
   },
-  "logos": []
+  "logos": [
+    "/img/partner-creativos.png",
+    "/img/partner-specialized.png",
+    "/img/partner-villegas.png",
+    "/img/partner-cacao.png",
+    "/img/partner-devinci.png"
+  ]
 }

@@ -21,40 +21,60 @@ const ZONES = {
   }
 };
 
-// ===== Load dynamic content (gallery, career, partner logos) =====
-fetch('/api/content').then(r => r.json()).then(d => {
-  // Gallery carousel
-  const g = d.gallery || {};
-  const slides = (g.slides && g.slides.length)
-    ? g.slides
-    : [{ image: '/img/gallery-2021.jpg', left: g.left || '2021', right: g.right || 'Nacional\nde Downhill\n(Venezuela)' }];
+const DEFAULT_PARTNER_LOGOS = [
+  '/img/partner-creativos.png',
+  '/img/partner-specialized.png',
+  '/img/partner-villegas.png',
+  '/img/partner-cacao.png',
+  '/img/partner-devinci.png'
+];
 
-  const gTrack = document.getElementById('gTrack');
-  const gLeft = document.getElementById('gLeft');
-  const gRight = document.getElementById('gRight');
-  if (gTrack && gLeft && gRight) {
-    gTrack.innerHTML = slides.map(s => `<img src="${s.image}" alt="">`).join('');
-    const imgsEl = [...gTrack.children];
-    let cur = 0;
-    const show = i => {
-      cur = i;
-      imgsEl.forEach((im, k) => im.classList.toggle('on', k === i));
-      gLeft.classList.add('out');
-      gRight.classList.add('out');
-      setTimeout(() => {
-        gLeft.textContent = slides[i].left || '';
-        gRight.textContent = slides[i].right || '';
-        gLeft.classList.remove('out');
-        gRight.classList.remove('out');
-      }, 420);
+// ===== Load dynamic content (MY STORY timeline, Career Highlights, Partner logos) =====
+fetch('/api/content').then(r => r.json()).then(d => {
+  // 1. MY STORY horizontal timeline carousel
+  const g = d.gallery || {};
+  const rawSlides = (g.slides && g.slides.length)
+    ? g.slides
+    : [{ image: '/img/story-2021.jpg', left: g.left || '2021', right: g.right || 'Nacional\nde Downhill\n(Venezuela)' }];
+
+  const storyRail = document.getElementById('storyRail');
+  if (storyRail) {
+    // Ensure at least 2 items so the peeking card + timeline connector line always appear on the right
+    const slides = rawSlides.length >= 2 ? rawSlides : [rawSlides[0], rawSlides[0]];
+    storyRail.innerHTML = slides.map((s, idx) => `
+      <div class="story-item" data-si="${idx}">
+        <div class="story-col">
+          <div class="story-year">${s.left || ''}</div>
+          <div class="story-card"><img src="${s.image}" alt="${(s.right || '').replace(/\n/g, ' ')}"></div>
+          <div class="story-caption">${s.right || ''}</div>
+        </div>
+        <div class="story-line" aria-hidden="true"></div>
+      </div>
+    `).join('');
+
+    let sCur = 0;
+    const items = [...storyRail.querySelectorAll('.story-item')];
+    const goToStory = i => {
+      sCur = (i + slides.length) % slides.length;
+      const firstItem = items[0];
+      if (!firstItem) return;
+      const stepPx = firstItem.getBoundingClientRect().width;
+      storyRail.style.transform = `translateX(${-sCur * stepPx}px)`;
     };
-    gLeft.textContent = slides[0].left || '';
-    gRight.textContent = slides[0].right || '';
-    if (imgsEl[0]) imgsEl[0].classList.add('on');
-    if (slides.length > 1) setInterval(() => show((cur + 1) % slides.length), 4600);
+
+    items.forEach((el, idx) => {
+      el.querySelector('.story-card')?.addEventListener('click', () => {
+        goToStory(idx === sCur ? sCur + 1 : idx);
+      });
+    });
+
+    window.addEventListener('resize', () => goToStory(sCur));
+    if (rawSlides.length > 1) {
+      setInterval(() => goToStory(sCur + 1), 5200);
+    }
   }
 
-  // Career highlights carousel
+  // 2. Career Highlights carousel
   const c = d.career || {};
   const cTitle = document.getElementById('cTitle');
   const cSub = document.getElementById('cSub');
@@ -62,7 +82,7 @@ fetch('/api/content').then(r => r.json()).then(d => {
   const cDots = document.getElementById('cDots');
   const cSlides = (c.slides && c.slides.length)
     ? c.slides
-    : [{ image: c.image || '/img/action-2.jpg', title: c.title || 'CAREER\nHIGHLIGHTS', subtitle: c.subtitle || '3× Venezuelan National Champion' }];
+    : [{ image: c.image || '/img/career-main.jpg', title: c.title || 'CAREER\nHIGHLIGHTS', subtitle: c.subtitle || '3× Venezuelan\nNational Champion' }];
 
   if (cTitle && cSub && cImg) {
     let cIdx = 0;
@@ -78,7 +98,7 @@ fetch('/api/content').then(r => r.json()).then(d => {
       const item = cSlides[i];
       cImg.style.opacity = '0.2';
       setTimeout(() => {
-        cImg.src = item.image || c.image || '/img/action-2.jpg';
+        cImg.src = item.image || c.image || '/img/career-main.jpg';
         cTitle.textContent = item.title || c.title || 'CAREER\nHIGHLIGHTS';
         cSub.textContent = item.subtitle || c.subtitle || '';
         cImg.style.opacity = '1';
@@ -87,29 +107,22 @@ fetch('/api/content').then(r => r.json()).then(d => {
     };
     cTitle.textContent = cSlides[0].title || c.title || 'CAREER\nHIGHLIGHTS';
     cSub.textContent = cSlides[0].subtitle || c.subtitle || '';
-    cImg.src = cSlides[0].image || c.image || '/img/action-2.jpg';
+    cImg.src = cSlides[0].image || c.image || '/img/career-main.jpg';
     renderDots();
-    if (cSlides.length > 1) setInterval(() => setCareer((cIdx + 1) % cSlides.length), 5200);
+    if (cSlides.length > 1) setInterval(() => setCareer((cIdx + 1) % cSlides.length), 5400);
   }
 
-  // Partners orange marquee logos
+  // 3. Partners solid orange marquee logos
   const logoTrack = document.getElementById('logoTrack');
   if (logoTrack) {
-    const logos = d.logos || [];
-    let items = logos.length
-      ? logos.map(s => `<img src="${s}" alt="Partner">`)
-      : [
-          '<span class="ph">NATIVOS</span>',
-          '<span class="ph">BRUTUS</span>',
-          '<span class="ph italic">SPECIALIZED</span>',
-          '<span class="ph">ULTRABIKE</span>'
-        ];
-    while (items.length < 8) items = items.concat(items);
+    const logos = (d.logos && d.logos.length) ? d.logos : DEFAULT_PARTNER_LOGOS;
+    let items = logos.map(s => `<img src="${s}" alt="Partner">`);
+    while (items.length < 10) items = items.concat(items);
     logoTrack.innerHTML = [...items, ...items].join('');
   }
 }).catch(() => {});
 
-// ===== Interactive Jersey Zones =====
+// ===== Interactive Jersey Zones & Color Legend =====
 (function initJerseyZones() {
   const zones = document.querySelectorAll('[data-zone]');
   const refs = document.querySelectorAll('[data-zone-ref]');
