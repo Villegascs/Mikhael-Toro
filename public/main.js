@@ -37,41 +37,172 @@ fetch('/api/content').then(r => r.json()).then(d => {
     ? g.slides
     : [{ image: '/img/story-2021.jpg', left: g.left || '2021', right: g.right || 'Nacional\nde Downhill\n(Venezuela)' }];
 
+  const GENERIC_STORY_TEXT = 'Texto genérico temporal. Aquí irá la historia detrás de este momento, los retos superados en pista y lo que significó esta competencia dentro de mi carrera como rider de Downhill.';
+
   const storyRail = document.getElementById('storyRail');
-  if (storyRail) {
+  const storyViewport = document.getElementById('storyViewport') || storyRail?.parentElement;
+  const storyTitle = document.getElementById('storyTitle') || document.querySelector('.story-title');
+
+  if (storyRail && storyViewport) {
     // Ensure at least 2 items so the peeking card + timeline connector line always appear on the right
     const slides = rawSlides.length >= 2 ? rawSlides : [rawSlides[0], rawSlides[0]];
-    storyRail.innerHTML = slides.map((s, idx) => `
+    storyRail.innerHTML = slides.map((s, idx) => {
+      const cleanTitle = (s.right || '').replace(/\n+/g, ' ').trim();
+      const backCopy = (s.back && s.back.trim()) ? s.back : GENERIC_STORY_TEXT;
+      return `
       <div class="story-item" data-si="${idx}">
         <div class="story-col">
           <div class="story-year">${s.left || ''}</div>
-          <div class="story-card"><img src="${s.image}" alt="${(s.right || '').replace(/\n/g, ' ')}"></div>
+          <div class="story-card" role="button" tabindex="0" aria-label="${cleanTitle || 'Ver historia'}">
+            <div class="story-card-inner">
+              <div class="story-face story-front">
+                <img src="${s.image}" alt="${cleanTitle}" draggable="false">
+              </div>
+              <div class="story-face story-back">
+                <span class="story-back-kicker">${s.left || 'MY STORY'}</span>
+                ${cleanTitle ? `<h3 class="story-back-title">${cleanTitle}</h3>` : ''}
+                <p class="story-back-text">${backCopy}</p>
+                <span class="story-back-hint">Click para volver</span>
+              </div>
+            </div>
+          </div>
           <div class="story-caption">${s.right || ''}</div>
         </div>
         <div class="story-line" aria-hidden="true"></div>
       </div>
-    `).join('');
+    `;
+    }).join('');
 
-    let sCur = 0;
-    const items = [...storyRail.querySelectorAll('.story-item')];
-    const goToStory = i => {
-      sCur = (i + slides.length) % slides.length;
-      const firstItem = items[0];
-      if (!firstItem) return;
-      const stepPx = firstItem.getBoundingClientRect().width;
-      storyRail.style.transform = `translateX(${-sCur * stepPx}px)`;
+    let wheelTarget = storyViewport.scrollLeft;
+    let wheelRaf = null;
+
+    const syncTitle = () => {
+      if (!storyTitle) return;
+      storyTitle.classList.toggle('is-hidden', storyViewport.scrollLeft > 15);
+    };
+    syncTitle();
+
+    storyViewport.addEventListener('scroll', () => {
+      if (!wheelRaf) wheelTarget = storyViewport.scrollLeft;
+      syncTitle();
+    }, { passive: true });
+
+    // Smooth horizontal wheel scrolling when carousel is in view
+    const animateWheel = () => {
+      const current = storyViewport.scrollLeft;
+      const diff = wheelTarget - current;
+      if (Math.abs(diff) < 0.6) {
+        storyViewport.scrollLeft = wheelTarget;
+        wheelRaf = null;
+        syncTitle();
+        return;
+      }
+      storyViewport.scrollLeft = current + diff * 0.16;
+      syncTitle();
+      wheelRaf = requestAnimationFrame(animateWheel);
     };
 
-    items.forEach((el, idx) => {
-      el.querySelector('.story-card')?.addEventListener('click', () => {
-        goToStory(idx === sCur ? sCur + 1 : idx);
-      });
+    storyViewport.addEventListener('wheel', e => {
+      if (e.ctrlKey) return;
+      const maxScroll = storyViewport.scrollWidth - storyViewport.clientWidth;
+      if (maxScroll <= 0) return;
+
+      const mult = e.deltaMode === 1 ? 32 : e.deltaMode === 2 ? window.innerHeight : 1;
+      const dx = e.deltaX * mult;
+      const dy = e.deltaY * mult;
+
+      // Native trackpad horizontal gesture handles itself smoothly
+      if (Math.abs(dx) > Math.abs(dy)) {
+        if (wheelRaf) {
+          cancelAnimationFrame(wheelRaf);
+          wheelRaf = null;
+        }
+        wheelTarget = storyViewport.scrollLeft;
+        return;
+      }
+
+      if (dy === 0) return;
+
+      const rect = storyViewport.getBoundingClientRect();
+      const fitsInView = rect.height <= window.innerHeight;
+      const isFramed = fitsInView
+        ? (rect.top >= -40 && rect.bottom <= window.innerHeight + 50)
+        : (rect.top <= 60 && rect.bottom >= window.innerHeight - 60);
+
+      if (!isFramed && !e.shiftKey) return;
+
+      const base = wheelRaf ? wheelTarget : storyViewport.scrollLeft;
+      const canGoRight = dy > 0 && base < maxScroll - 2;
+      const canGoLeft = dy < 0 && base > 2;
+
+      if (!canGoRight && !canGoLeft) return;
+
+      e.preventDefault();
+      e.lenisStopPropagation = true;
+
+      wheelTarget = Math.max(0, Math.min(maxScroll, base + dy * 1.15));
+      if (!wheelRaf) wheelRaf = requestAnimationFrame(animateWheel);
+    }, { passive: false });
+
+    // Mouse click-and-drag horizontal scrolling
+    let isPointerDown = false;
+    let didDrag = false;
+    let startX = 0;
+    let startScrollLeft = 0;
+
+    storyViewport.addEventListener('pointerdown', e => {
+      if (e.pointerType === 'touch' || e.button !== 0) return;
+      isPointerDown = true;
+      didDrag = false;
+      startX = e.clientX;
+      startScrollLeft = storyViewport.scrollLeft;
+      if (wheelRaf) {
+        cancelAnimationFrame(wheelRaf);
+        wheelRaf = null;
+      }
     });
 
-    window.addEventListener('resize', () => goToStory(sCur));
-    if (rawSlides.length > 1) {
-      setInterval(() => goToStory(sCur + 1), 5200);
-    }
+    window.addEventListener('pointermove', e => {
+      if (!isPointerDown) return;
+      const dx = e.clientX - startX;
+      if (!didDrag && Math.abs(dx) > 6) {
+        didDrag = true;
+        storyViewport.classList.add('is-dragging');
+      }
+      if (didDrag) {
+        storyViewport.scrollLeft = startScrollLeft - dx;
+        wheelTarget = storyViewport.scrollLeft;
+        syncTitle();
+      }
+    });
+
+    const endDrag = () => {
+      if (!isPointerDown) return;
+      isPointerDown = false;
+      storyViewport.classList.remove('is-dragging');
+      if (didDrag) {
+        setTimeout(() => { didDrag = false; }, 0);
+      }
+    };
+    window.addEventListener('pointerup', endDrag);
+    window.addEventListener('pointercancel', endDrag);
+
+    // Click (or Enter/Space) on any card to flip and show text
+    storyRail.querySelectorAll('.story-card').forEach(card => {
+      card.addEventListener('click', e => {
+        if (didDrag) {
+          e.preventDefault();
+          return;
+        }
+        card.classList.toggle('is-flipped');
+      });
+      card.addEventListener('keydown', e => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          card.classList.toggle('is-flipped');
+        }
+      });
+    });
   }
 
   // 2. Career Highlights carousel
@@ -176,7 +307,11 @@ fetch('/api/content').then(r => r.json()).then(d => {
   planCards.forEach(card => {
     card.addEventListener('click', e => {
       if (e.target.closest('.plan-cta')) return;
-      selectPlan(card.dataset.tier, false);
+      if (card.classList.contains('featured')) {
+        card.classList.remove('featured');
+      } else {
+        selectPlan(card.dataset.tier, false);
+      }
     });
   });
 })();
