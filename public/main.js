@@ -80,7 +80,28 @@ fetch('/api/content').then(r => r.json()).then(d => {
       if (!storyTitle) return;
       storyTitle.classList.toggle('is-hidden', storyViewport.scrollLeft > 15);
     };
+
+    const alignStoryTitle = () => {
+      if (!storyTitle) return;
+      if (window.innerWidth <= 1024) {
+        storyTitle.style.top = '';
+        return;
+      }
+      const line = storyRail.querySelector('.story-line');
+      const storySection = storyTitle.closest('.story');
+      if (!line || !storySection) return;
+      const lineRect = line.getBoundingClientRect();
+      const secRect = storySection.getBoundingClientRect();
+      if (!lineRect.width && !lineRect.height) return;
+      const centerY = (lineRect.top + lineRect.height / 2) - secRect.top;
+      storyTitle.style.top = `${centerY}px`;
+    };
+
     syncTitle();
+    alignStoryTitle();
+    requestAnimationFrame(alignStoryTitle);
+    document.fonts?.ready?.then(alignStoryTitle);
+    window.addEventListener('resize', alignStoryTitle);
 
     storyViewport.addEventListener('scroll', () => {
       if (!wheelRaf) wheelTarget = storyViewport.scrollLeft;
