@@ -148,13 +148,13 @@ fetch('/api/content').then(r => r.json()).then(d => {
     tooltip.hidden = true;
   };
 
-  const jumpToPlan = key => {
+  const selectPlan = (key, shouldScroll = true) => {
     const target = document.querySelector(`.plan[data-tier="${key}"]`);
     if (!target) return;
-    planCards.forEach(c => c.classList.remove('active'));
-    target.classList.add('active');
-    target.scrollIntoView({ behavior: 'smooth', block: 'center' });
-    setTimeout(() => target.classList.remove('active'), 2600);
+    planCards.forEach(c => c.classList.toggle('featured', c === target));
+    if (shouldScroll) {
+      target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
   };
 
   zones.forEach(z => {
@@ -163,13 +163,20 @@ fetch('/api/content').then(r => r.json()).then(d => {
     z.addEventListener('focus', () => activate(key));
     z.addEventListener('pointerleave', deactivate);
     z.addEventListener('blur', deactivate);
-    z.addEventListener('click', () => jumpToPlan(key));
+    z.addEventListener('click', () => selectPlan(key, true));
   });
 
   refs.forEach(r => {
     const key = r.dataset.zoneRef;
     r.addEventListener('pointerenter', () => activate(key));
     r.addEventListener('pointerleave', deactivate);
-    r.addEventListener('click', () => jumpToPlan(key));
+    r.addEventListener('click', () => selectPlan(key, true));
+  });
+
+  planCards.forEach(card => {
+    card.addEventListener('click', e => {
+      if (e.target.closest('.plan-cta')) return;
+      selectPlan(card.dataset.tier, false);
+    });
   });
 })();
