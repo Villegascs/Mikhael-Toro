@@ -336,7 +336,10 @@ a.c-card:hover{border-color:var(--orange);transform:translateY(-2px)}
 .powered{margin-top:160px;text-align:center;color:#828282}
 .powered > span{display:block;font-size:15px;font-weight:400;margin-bottom:14px}
 .powered-logos{display:inline-flex;align-items:center;justify-content:center;gap:22px}
-.powered-logos img{filter:brightness(0) opacity(.48);width:auto;display:block}
+.powered-logos a.pw-link{display:inline-flex;align-items:center;cursor:pointer;transition:transform .2s ease}
+.powered-logos a.pw-link:hover{transform:translateY(-2px)}
+.powered-logos img{filter:brightness(0) opacity(.48);width:auto;display:block;transition:filter .2s ease}
+.powered-logos a.pw-link:hover img{filter:brightness(0) opacity(.85)}
 .pw-creativos{height:30px}
 .pw-villegas{height:34px}
 .powered-logos i{font-style:normal;font-size:16px;color:#9a9a9a}
