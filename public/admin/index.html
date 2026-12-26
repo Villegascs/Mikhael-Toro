@@ -72,6 +72,21 @@ button.save{font-size:16px;padding:18px 64px}
   <p class="hint">Logos del carrusel. Recomendado: PNG transparente; se muestran en blanco sobre rojo.</p>
   <div class="grid" id="lImgs"></div><label class="drop"><input type="file" id="lFile" accept="image/*" multiple><b>+</b><span>Añadir logos<small>Arrastra aquí o haz clic · PNG transparente</small></span></label>
  </div>
+ <div class="card"><h2>Instagram Reels<br>Automático</h2>
+  <p class="hint">Sincroniza la tira de <b>My Audience</b> con los últimos Reels de <b>@mikhatoro</b> automáticamente.<br>
+  <b>Conexión rápida (1 min):</b> Entra en <a href="https://behold.so" target="_blank" rel="noopener" style="text-decoration:underline;font-weight:700">behold.so</a> (plan gratis), conecta la cuenta <b>@mikhatoro</b>, crea un <b>JSON Feed</b>, copia la URL (<code>https://feeds.behold.so/...</code>) y pégala abajo. <i>(Alternativa avanzada: configura <code>INSTAGRAM_ACCESS_TOKEN</code> de la API oficial de Meta en Vercel).</i></p>
+  <label>JSON Feed URL (Behold.so / JSON Feed)</label>
+  <input type="text" id="igFeedUrl" placeholder="https://feeds.behold.so/xxxxxxxx">
+  <label style="display:inline-flex;align-items:center;gap:10px;cursor:pointer;margin-top:16px;text-transform:none;letter-spacing:0;font-size:13.5px;color:#222">
+    <input type="checkbox" id="igReelsOnly" checked style="width:17px;height:17px">
+    Mostrar únicamente Reels / Videos publicados
+  </label>
+  <div style="margin-top:16px;display:flex;align-items:center;gap:14px;flex-wrap:wrap">
+    <button type="button" class="g" onclick="testIg()" style="padding:11px 20px;border-radius:999px">Probar conexión en vivo</button>
+    <span id="igStatus" style="font-size:12.5px;color:#444;font-weight:600"></span>
+  </div>
+  <div class="grid" id="igPreview" style="margin-top:16px"></div>
+ </div>
  <button class="save" onclick="save()">Guardar cambios</button>
 </main></div>
 <div id="msg"></div><script>
@@ -89,6 +104,8 @@ async function up(file) {
 }
 function render() {
   $('ct').value = D.career.title; $('cs').value = D.career.subtitle; $('cPrev').src = D.career.image;
+  $('igFeedUrl').value = (D.instagram && D.instagram.feedUrl) || '';
+  $('igReelsOnly').checked = !D.instagram || D.instagram.reelsOnly !== false;
   const list = (arr, id, cls) => $(id).innerHTML = arr.map((s, i) => `<div class="it ${cls}"><img src="${s}"><button onclick="rm('${id}',${i})">✕</button></div>`).join('');
   list(D.logos, 'lImgs', 'logo'); renderSlides();
 }
@@ -100,17 +117,47 @@ function mv(i, d) { const a = D.gallery.slides, j = i + d; if (j < 0 || j >= a.l
 async function addFiles(input, arr, slide) { for (const f of input.files) { const u = await up(f); arr.push(slide ? { image: u, left: '', right: '' } : u) } input.value = ''; render(); toast('Subido. Recuerda guardar') }
 async function init() {
   const r = await fetch('/api/content'); D = await r.json();
-  D.gallery ||= {}; if (!D.gallery.slides) D.gallery.slides = (D.gallery.images || []).map((im, i) => ({ image: im, left: i ? '' : D.gallery.left || '', right: i ? '' : D.gallery.right || '' })); D.career ||= {}; D.logos ||= [];
+  D.gallery ||= {}; if (!D.gallery.slides) D.gallery.slides = (D.gallery.images || []).map((im, i) => ({ image: im, left: i ? '' : D.gallery.left || '', right: i ? '' : D.gallery.right || '' })); D.career ||= {}; D.logos ||= []; D.instagram ||= { feedUrl: '', reelsOnly: true };
   $('login').style.display = 'none'; document.body.style.background = '#fff'; $('app').style.display = 'block'; render();
   $('gFile').onchange = () => addFiles($('gFile'), D.gallery.slides, true);
   $('lFile').onchange = () => addFiles($('lFile'), D.logos);
   $('cFile').onchange = async () => { D.career.image = await up($('cFile').files[0]); render(); toast('Subido. Recuerda guardar') };
 }
+async function testIg() {
+  $('igStatus').textContent = 'Consultando feed de Instagram...';
+  $('igPreview').innerHTML = '';
+  try {
+    const qs = new URLSearchParams({
+      nocache: '1',
+      feedUrl: $('igFeedUrl').value.trim(),
+      reelsOnly: $('igReelsOnly').checked ? '1' : '0'
+    });
+    const r = await fetch('/api/instagram?' + qs.toString(), {
+      headers: { Authorization: 'Bearer ' + token }
+    });
+    const j = await r.json();
+    if (!j.connected) {
+      $('igStatus').textContent = j.error
+        ? ('Error: ' + j.error)
+        : 'Aún sin conexión activa. Pega el JSON Feed URL de Behold.so o configura INSTAGRAM_ACCESS_TOKEN en Vercel.';
+      return;
+    }
+    $('igStatus').textContent = `Conectado (${j.provider === 'graph' ? 'API Oficial Meta' : 'JSON Feed'}) · ${j.items.length} Reels detectados ✓`;
+    $('igPreview').innerHTML = j.items.slice(0, 6).map(it => `<a class="it" href="${it.permalink}" target="_blank" rel="noopener"><img src="${it.image}" referrerpolicy="no-referrer"></a>`).join('');
+  } catch {
+    $('igStatus').textContent = 'Error probando la conexión.';
+  }
+}
 async function save() {
   D.career.title = $('ct').value; D.career.subtitle = $('cs').value;
+  D.instagram = { feedUrl: $('igFeedUrl').value.trim(), reelsOnly: $('igReelsOnly').checked };
   const r = await fetch('/api/content', { method: 'PUT', headers: { Authorization: 'Bearer ' + token }, body: JSON.stringify(D) });
   if (r.status === 401) { sessionStorage.clear(); return location.reload() }
-  toast(r.ok ? 'Guardado ✓' : 'Error al guardar');
+  if (!r.ok) {
+    const err = await r.json().catch(() => ({}));
+    return toast(err.error || 'Error al guardar');
+  }
+  toast('Guardado ✓');
 }
 document.querySelectorAll('.drop').forEach(d => { ['dragover','dragenter'].forEach(ev => d.addEventListener(ev, e => { e.preventDefault(); d.classList.add('over') })); ['dragleave','drop'].forEach(ev => d.addEventListener(ev, () => d.classList.remove('over'))); d.addEventListener('drop', e => { e.preventDefault(); const i = d.querySelector('input'); i.files = e.dataTransfer.files; i.dispatchEvent(new Event('change')) }) });
 if (token) init().catch(() => { });

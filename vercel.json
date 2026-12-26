@@ -6,6 +6,9 @@
   "functions": {
     "api/content.mjs": {
       "includeFiles": "data/content.json"
+    },
+    "api/instagram.mjs": {
+      "includeFiles": "data/content.json"
     }
   }
 }

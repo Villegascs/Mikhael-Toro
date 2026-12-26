@@ -274,6 +274,44 @@ fetch('/api/content').then(r => r.json()).then(d => {
   }
 }).catch(() => {});
 
+// ===== Live Instagram Reels Strip (@mikhatoro) =====
+(function initInstagramReels() {
+  const igTrack = document.getElementById('igTrack');
+  if (!igTrack) return;
+
+  const REEL_ICON_SVG = `<span class="ig-reel-badge" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><rect x="3" y="3" width="18" height="18" rx="5" stroke="currentColor" stroke-width="2"/><path d="M3 8.5h18M8.5 3l3 5.5M14.5 3l3 5.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M10.4 11.7v5.2c0 .5.55.8 1 .53l4.3-2.6a.62.62 0 0 0 0-1.06l-4.3-2.6a.65.65 0 0 0-1 .53Z" fill="currentColor"/></svg></span>`;
+
+  const escAttr = s => String(s || '')
+    .replace(/&/g, '&amp;')
+    .replace(/"/g, '&quot;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;');
+
+  fetch('/api/instagram')
+    .then(r => r.json())
+    .then(data => {
+      if (!data || !data.connected || !Array.isArray(data.items) || !data.items.length) return;
+
+      // Ensure one half of the marquee is wide enough across ultrawide screens (at least 8 tiles)
+      let half = data.items.slice();
+      while (half.length < 8) {
+        half = half.concat(data.items);
+      }
+
+      const renderTile = item => {
+        const href = escAttr(item.permalink || 'https://www.instagram.com/mikhatoro/');
+        const src = escAttr(item.image);
+        const alt = escAttr(item.caption || 'Instagram Reel @mikhatoro');
+        return `<a class="ig-tile" href="${href}" target="_blank" rel="noopener"><img src="${src}" alt="${alt}" referrerpolicy="no-referrer" loading="lazy">${item.isReel ? REEL_ICON_SVG : ''}</a>`;
+      };
+
+      // Duplicate exact half so translateX(0) -> translateX(-50%) loops seamlessly
+      igTrack.innerHTML = [...half, ...half].map(renderTile).join('');
+      igTrack.style.animationDuration = `${Math.max(32, Math.round(half.length * 4.8))}s`;
+    })
+    .catch(() => {});
+})();
+
 // ===== Interactive Jersey Zones & Color Legend =====
 (function initJerseyZones() {
   const zones = document.querySelectorAll('[data-zone]');

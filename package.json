@@ -13,6 +13,7 @@
   "type": "commonjs",
   "dependencies": {
     "@vercel/blob": "^3.0.0",
+    "@vercel/functions": "^4.0.8",
     "lenis": "^1.3.32",
     "ogl": "^1.0.11"
   }

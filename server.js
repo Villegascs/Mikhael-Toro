@@ -42,6 +42,30 @@ http.createServer(async (req, res) => {
 
     if (p === '/api/content' && req.method === 'GET') return json(res, 200, readData());
 
+    if (p === '/api/instagram' && req.method === 'GET') {
+      try {
+        const { getInstagramReels } = await import('./api/_lib/instagram.mjs');
+        let override = null;
+        if (url.searchParams.get('nocache') === '1' && authed(req)) {
+          const qFeed = (url.searchParams.get('feedUrl') || '').trim();
+          const qReels = url.searchParams.get('reelsOnly');
+          override = {
+            feedUrl: qFeed || undefined,
+            reelsOnly: qReels !== null ? qReels !== '0' : undefined,
+          };
+        }
+        const result = await getInstagramReels(override);
+        return json(res, 200, {
+          connected: result.connected,
+          provider: result.provider,
+          updatedAt: new Date().toISOString(),
+          items: result.items,
+        });
+      } catch (err) {
+        return json(res, 200, { connected: false, error: err.message, items: [] });
+      }
+    }
+
     if (p === '/api/login' && req.method === 'POST') {
       const { user, password } = JSON.parse((await body(req)).toString() || '{}');
       if (user !== USER || password !== PASSWORD) return json(res, 401, { error: 'Usuario o clave incorrectos' });
