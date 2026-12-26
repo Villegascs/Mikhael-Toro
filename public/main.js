@@ -312,6 +312,45 @@ fetch('/api/content').then(r => r.json()).then(d => {
     .catch(() => {});
 })();
 
+// ===== Road to Les Gets Video Sound Control =====
+(function initRoadVideo() {
+  const video = document.getElementById('roadVideo');
+  const btn = document.getElementById('roadSoundBtn');
+  if (!video) return;
+
+  const syncBtn = () => {
+    if (!btn) return;
+    btn.classList.toggle('is-hidden', !video.muted && video.volume > 0);
+  };
+
+  if (btn) {
+    btn.addEventListener('click', () => {
+      video.muted = false;
+      video.volume = 1;
+      video.loop = false;
+      video.currentTime = 0;
+      video.play().catch(() => {});
+      syncBtn();
+    });
+  }
+
+  video.addEventListener('volumechange', syncBtn);
+  syncBtn();
+
+  if ('IntersectionObserver' in window) {
+    const io = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          if (video.paused && video.muted) video.play().catch(() => {});
+        } else if (!video.paused && video.muted) {
+          video.pause();
+        }
+      });
+    }, { threshold: 0.25 });
+    io.observe(video);
+  }
+})();
+
 // ===== Interactive Jersey Zones & Color Legend =====
 (function initJerseyZones() {
   const zones = document.querySelectorAll('[data-zone]');

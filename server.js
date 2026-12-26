@@ -13,7 +13,7 @@ const UPLOADS = path.join(ROOT, 'uploads');
 const tokens = new Set();
 
 const MIME = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript', '.mjs': 'text/javascript', '.json': 'application/json',
-  '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp', '.svg': 'image/svg+xml', '.gif': 'image/gif', '.otf': 'font/otf', '.ttf': 'font/ttf' };
+  '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp', '.svg': 'image/svg+xml', '.gif': 'image/gif', '.mp4': 'video/mp4', '.otf': 'font/otf', '.ttf': 'font/ttf' };
 
 const DEFAULTS = {
   gallery: { left: '2021', right: 'Nacional\nde Downhill\n(Venezuela)', images: ['/img/about.png'] },
@@ -91,8 +91,24 @@ http.createServer(async (req, res) => {
     // estÃ¡ticos
     let f = p === '/' ? '/index.html' : p === '/admin' ? '/admin/index.html' : p;
     const full = path.normalize(path.join(ROOT, f));
-    if (!full.startsWith(ROOT) || !fs.existsSync(full) || fs.statSync(full).isDirectory()) { res.writeHead(404); return res.end('Not found'); }
-    res.writeHead(200, { 'Content-Type': MIME[path.extname(full).toLowerCase()] || 'application/octet-stream' });
+    if (!full.startsWith(ROOT) || !fs.existsSync(full)) { res.writeHead(404); return res.end('Not found'); }
+    const stat = fs.statSync(full);
+    if (stat.isDirectory()) { res.writeHead(404); return res.end('Not found'); }
+    const contentType = MIME[path.extname(full).toLowerCase()] || 'application/octet-stream';
+    const range = req.headers.range;
+    if (range) {
+      const [s, e] = range.replace(/bytes=/, '').split('-');
+      const start = parseInt(s, 10) || 0;
+      const end = e ? parseInt(e, 10) : stat.size - 1;
+      res.writeHead(206, {
+        'Content-Range': `bytes ${start}-${end}/${stat.size}`,
+        'Accept-Ranges': 'bytes',
+        'Content-Length': end - start + 1,
+        'Content-Type': contentType,
+      });
+      return fs.createReadStream(full, { start, end }).pipe(res);
+    }
+    res.writeHead(200, { 'Content-Type': contentType, 'Content-Length': stat.size, 'Accept-Ranges': 'bytes' });
     fs.createReadStream(full).pipe(res);
   } catch (e) { json(res, 500, { error: e.message }); }
 }).listen(PORT, () => console.log(`Web:   http://localhost:${PORT}\nAdmin: http://localhost:${PORT}/admin  (usuario: ${USER} / clave: ${PASSWORD})`));
